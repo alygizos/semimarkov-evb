@@ -12,6 +12,7 @@ ensemble of feasible transition matrices rather than one assumed point estimate.
 | [lifecycle.py](lifecycle.py) | Topology, Dirichlet sampling, and the analytics (N, B, ν, ρ(Q), V, τ, F). No informed/point-estimate prior — every system is Dirichlet(α) over the admissible topology. |
 | [run_ensemble.py](run_ensemble.py) | Generates the base ensemble (α=1) plus α-sensitivity runs, checks convergence, computes drivers (SRRC) and the λ_G/λ_H sweeps, writes everything to `results/`. |
 | [plot_results.py](plot_results.py) | Five figures from `results/` into `results/figures/`. |
+| [declining_rewards.py](declining_rewards.py) | Sensitivity to rewards that decline across repeated loops (Supplementary Section S.10, Table S9): closed-form expected service, checks against the baseline and event-driven Monte Carlo, writes `results/declining_rewards.csv`. |
 | [test_lifecycle.py](test_lifecycle.py) | Unit tests: a hand-derivable deterministic case, ensemble-wide algebraic identities, reproducibility, and error handling. |
 
 ## Quickstart
@@ -55,6 +56,8 @@ python plot_results.py                  # writes results/figures/
   (supplement table): how well the SRRCs describe that outcome.
 - `service_sweep_base.csv` — V_M/service_ratio vs λ_G, τ_M vs λ_H, recomputed
   exactly from stored visit counts (no resampling needed).
+- `declining_rewards.csv` — expected service when rewards decline with each return to first-life use
+  (Supplementary Table S9), from `declining_rewards.py`.
 - `manifest.json` — seed, n, α/λ values, package versions, timestamp, for
   reproducibility.
 - `figures/` — all figures (600 dpi PNG); see the [plot_results.py](plot_results.py) header.
@@ -100,6 +103,7 @@ pip install -r requirements.txt     # pinned versions used for the paper
 python -m pytest test_lifecycle.py  # 16 unit tests
 python run_ensemble.py              # seed 2026, 100,000 systems per prior (~1 min); writes results/
 python plot_results.py              # writes results/figures/ (600 dpi)
+python declining_rewards.py         # Supplementary Section S.10 / Table S9 (~1 min)
 ```
 
 The four ensemble files (`results/ensemble_alpha_*.csv.gz`, about 33 MB each) are **not** stored in this
