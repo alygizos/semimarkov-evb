@@ -39,6 +39,8 @@ BASE = "alpha_1"
 
 # hexbin colorbars use a log colour scale (bins="log"); the ticks show the counts themselves
 CBAR_LABEL = "Systems per hexagon"
+# V_M axis title used by the relationships and service-sweep figures (reward normalised to one first-life visit)
+VM_LABEL = "Expected cumulative service, $V_M$\n(first-life-service equivalents)"
 
 LABELS = {
     "N_M_M": "Expected manufacturing visits, $N_{M,M}$",
@@ -48,7 +50,7 @@ LABELS = {
     "service_ratio": "Normalized cumulative service, $V^*_M = V_M/(E_{U1}+E_{U2})$",
     "rho": r"Spectral radius, $\rho(Q)$",
     "F_RC_M": r"Expected closed-loop returns, $F_{RC\to M}$",
-    "tau_M": r"Expected time to absorption, $\tau_M$ (units of $\mu_{U1}$)",
+    "tau_M": r"Expected use-phase time, $\tau_M$ (units of $\mu_{U1}$)",
     "N_M_U2": "Expected second-life visits, $N_{M,U2}$",
 }
 
@@ -204,7 +206,7 @@ def fig_relationships(base, dpi, clip=True, name="fig4_relationships.png"):
         hb = ax.hexbin(base[xcol], base["V_M"], gridsize=60, bins="log", cmap="viridis", mincnt=1,
                        extent=(0, xmax, 0.9, ymax))
         ax.set_xlim(0, xmax); ax.set_ylim(0.9, ymax)
-        ax.set_xlabel(LABELS[xcol]); ax.set_ylabel("$V_M$ (units of $E_{U1}$)")
+        ax.set_xlabel(LABELS[xcol]); ax.set_ylabel(VM_LABEL)
         fig.colorbar(hb, ax=ax, label=CBAR_LABEL)
         shown = ((base[xcol] <= xmax) & (base["V_M"] <= ymax)).mean()
         print(f"{name} panel {xcol}: {'clipped at the 99th percentile; ' if clip else ''}"
@@ -255,7 +257,7 @@ def fig_sweeps(base, dpi):
     top_a = np.quantile(pool, 0.99)
     top_b = np.quantile(np.concatenate([VS(base, g) for g in (0.25, 1.0)]), 0.99)
     sa = _sweep_hexbin(axes[0], fig, base, (0.25, 1.0), VM, (0.9, top_a), xg,
-                       r"Lifetime energy service, $V_M$ (units of $E_{U1}$)", rng)
+                       VM_LABEL, rng)
     sb = _sweep_hexbin(axes[1], fig, base, (0.25, 1.0), VS, (0.5, top_b), xg,
                        r"Normalized cumulative service, $V^*_M$", rng, ref=(1.0, r"$V^*_M = 1$"))
     print(f"fig5_service_sweeps: y-axes clipped at the ~99th percentile; "
